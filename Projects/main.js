@@ -1,149 +1,37 @@
 /**
- * main.js — Project Banners
+ * main.js — Text-Based Projects List
  *
- * Reads the `projects` array from projects.js and:
- *   1. Renders one full-height banner per project into #scrollContainer.
- *   2. Renders navigation dots into #navDots.
- *   3. Keeps the active dot in sync as the user scrolls.
- *
- * Nothing here needs to change when you add a new project —
- * just append an object to the projects array in projects.js.
+ * Reads the `projects` array from projects.js and renders each entry into
+ * #projects-list using the same structure and styles as the homepage's
+ * "Recent projects" section.
  */
-
 (function () {
   "use strict";
 
-  /* ── Grab references ───────────────────────────────────── */
-  const container = document.getElementById("scrollContainer");
-  const navDotsEl = document.getElementById("navDots");
-
-  if (!container || !navDotsEl) {
-    console.error("Project Banners: required DOM elements not found.");
-    return;
-  }
-
-  if (!Array.isArray(projects) || projects.length === 0) {
-    console.error("Project Banners: `projects` array is empty or undefined.");
-    return;
-  }
-
-  /* ── Helpers ────────────────────────────────────────────── */
-
-  /**
-   * Escape any HTML-special characters in a string so it's safe
-   * to insert as textContent in a template literal.
-   */
-  function esc(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  /* ── Render banners ─────────────────────────────────────── */
+  const list = document.getElementById("projects-list");
+  if (!list || !Array.isArray(projects)) return;
 
   const fragment = document.createDocumentFragment();
 
-  projects.forEach(function (project, index) {
-    const isFirst = index === 0;
+  projects.forEach(function (project) {
+    const li = document.createElement("li");
+    li.className = "project-item";
 
-    const article = document.createElement("article");
-    article.className = "banner";
-    article.id = "banner-" + index;
-    article.setAttribute("aria-label", "Project: " + esc(project.title));
+    const link = document.createElement("a");
+    link.className = "project-title-link";
+    link.href = project.url || project.demoUrl || project.githubUrl || "#";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "[" + project.title + "]";
 
-    // imagePosition defaults to "center" when not specified in projects.js
-    const imgPosition = esc(project.imagePosition || "center");
+    const desc = document.createElement("span");
+    desc.className = "project-desc";
+    desc.textContent = "- " + project.description;
 
-    article.innerHTML = `
-      <div class="banner__media">
-
-        <img
-          class="banner__bg"
-          src="${esc(project.image)}"
-          alt="${esc(project.title)} background"
-          loading="${isFirst ? "eager" : "lazy"}"
-          decoding="async"
-          style="object-position: ${imgPosition};"
-        />
-
-        <div class="banner__content">
-          <h1 class="banner__title">${esc(project.title)}</h1>
-          <p  class="banner__description">${esc(project.description)}</p>
-        </div>
-
-        <div class="banner__actions">
-          <a
-            class="btn btn--demo"
-            href="${esc(project.demoUrl)}"
-            id="demo-btn-${index}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >Demo ↗</a>
-          <a
-            class="btn btn--github"
-            href="${esc(project.githubUrl)}"
-            id="github-btn-${index}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >GitHub ↗</a>
-        </div>
-
-        ${isFirst
-          ? `<div class="scroll-hint" aria-hidden="true">
-               <span class="scroll-hint__label">Scroll</span>
-               <span class="scroll-hint__arrow"></span>
-             </div>`
-          : ""
-        }
-
-      </div><!-- /.banner__media -->
-    `;
-
-    fragment.appendChild(article);
+    li.appendChild(link);
+    li.appendChild(desc);
+    fragment.appendChild(li);
   });
 
-  container.appendChild(fragment);
-
-  /* ── Render nav dots ────────────────────────────────────── */
-
-  const dots = projects.map(function (project, index) {
-    const dot = document.createElement("span");
-    dot.className = "nav-dot" + (index === 0 ? " active" : "");
-    dot.setAttribute("aria-label", "Project " + (index + 1) + ": " + esc(project.title));
-    dot.setAttribute("role", "img");
-    navDotsEl.appendChild(dot);
-    return dot;
-  });
-
-  /* ── Active-dot tracking via IntersectionObserver ───────── */
-
-  let activeBannerIndex = 0;
-
-  function setActiveDot(index) {
-    if (index === activeBannerIndex) return;
-    dots[activeBannerIndex].classList.remove("active");
-    dots[index].classList.add("active");
-    activeBannerIndex = index;
-  }
-
-  // Use IntersectionObserver with a 50 % threshold so the dot
-  // switches exactly when a banner occupies the majority of the viewport.
-  const observer = new IntersectionObserver(
-    function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          const index = Number(entry.target.id.replace("banner-", ""));
-          setActiveDot(index);
-        }
-      });
-    },
-    { root: container, threshold: 0.5 }
-  );
-
-  document.querySelectorAll(".banner").forEach(function (banner) {
-    observer.observe(banner);
-  });
-
+  list.appendChild(fragment);
 })();

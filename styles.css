@@ -14,7 +14,7 @@ body, body.dark-mode {
     --bg: #0A0A0A;
     --bg-card: #121212;
     --text-primary: #EDEDED;
-    --text-secondary: #8E8E93;
+    --text-secondary: #acacac;
     --border: #222222;
     --border-hover: #444444;
     --accent: #FFFFFF;
@@ -23,6 +23,9 @@ body, body.dark-mode {
     --shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
     --dot-color: #34C759;
     --chart-invert: invert(0.9) hue-rotate(180deg) brightness(1.2);
+    --link-accent: #E4397D;
+    --link-accent-bg: rgba(255, 141, 207, 0.35);
+    --link-hover-text: #FFFFFF;
 }
 
 /* Light Theme overrides */
@@ -39,6 +42,9 @@ body.light-mode {
     --shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
     --dot-color: #28CD41;
     --chart-invert: grayscale(1) contrast(1.2);
+    --link-accent: #B8235E;
+    --link-accent-bg: rgba(255, 141, 207, 0.75);
+    --link-hover-text: #FFFFFF;
 }
 
 /* Base resets */
@@ -68,14 +74,17 @@ a {
 }
 
 .a-decorated {
-    color: var(--text-primary);
+    color: var(--link-accent);
     text-decoration: underline;
-    transition: color 0.2s;
+    text-underline-offset: 3px;
+    transition: none;
     font-weight: 600;
 }
 
+a:hover .a-decorated,
 .a-decorated:hover {
-    color : inherit;
+    color: var(--link-hover-text);
+    background-color: var(--link-accent-bg);
 }
 /* App Container */
 .container {
@@ -125,8 +134,12 @@ a {
     padding: 0.25rem 0.5rem;
 }
 
-.nav-link:hover, .nav-link.active {
+.nav-link.active {
     color: var(--text-primary);
+}
+
+.nav-link:hover {
+    color: var(--link-accent);
 }
 
 .nav-separator {
@@ -230,7 +243,7 @@ body.light-mode .moon-icon {
 }
 
 .hero-desc {
-    font-size: 1.2rem;
+    font-size: 1rem;
     line-height: 1.6;
     color: var(--text-secondary);
     max-width: 720px;
@@ -355,15 +368,16 @@ body.light-mode .moon-icon {
 
 .project-title-link {
     font-weight: 700;
-    color: var(--text-primary);
+    color: var(--link-accent);
     font-size: 1rem;
-    transition: var(--transition);
+    transition: none;
     text-decoration: none;
 }
 
 .project-title-link:hover {
-    color: var(--text-secondary);
-    text-decoration: underline;
+    color: var(--link-hover-text);
+    background-color: var(--link-accent-bg);
+    text-decoration: none;
 }
 
 .project-desc {
@@ -454,7 +468,7 @@ body.light-mode .moon-icon {
 }
 
 .social-icon:hover {
-    color: var(--text-primary);
+    color: var(--link-accent);
     transform: translateY(-2px);
 }
 
