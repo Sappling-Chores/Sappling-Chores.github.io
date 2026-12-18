@@ -353,6 +353,27 @@
             color: var(--text-primary);
         }
 
+        .profile-pic-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .profile-pic-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid var(--border-hover);
+            background-color: var(--bg);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .profile-pic-thumb.is-empty {
+            display: none;
+        }
+
         details.admin-card summary {
             cursor: pointer;
             list-style: none;
@@ -509,6 +530,23 @@
                     <div class="field-group">
                         <label class="field-label" for="hero-title-input">Hero Title</label>
                         <input class="field-input" id="hero-title-input" type="text">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="hero-status-note-input">Status / Mood Note (leave empty to hide)</label>
+                        <input class="field-input" id="hero-status-note-input" type="text" placeholder="e.g. feeling creative 🎨 or grinding finals 📚">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="hero-profile-pic-input">Profile Picture (Path / URL or upload image)</label>
+                        <div class="profile-pic-row">
+                            <img id="hero-profile-pic-thumb" class="profile-pic-thumb" alt="Profile preview">
+                            <input class="field-input" id="hero-profile-pic-input" type="text" placeholder="Assets/Group 10.png or https://..." style="flex: 1; min-width: 180px;">
+                            <button type="button" class="admin-btn admin-btn--small" id="btn-upload-profile-pic">Upload Image</button>
+                            <button type="button" class="admin-btn admin-btn--small admin-btn--danger" id="btn-clear-profile-pic">Clear</button>
+                            <input type="file" id="hero-profile-pic-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
+                        </div>
+                        <span class="admin-card__hint" id="profile-pic-upload-note"></span>
                     </div>
 
                     <div class="admin-card__header" style="padding-top: 0.25rem;">

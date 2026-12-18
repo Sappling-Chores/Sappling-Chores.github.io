@@ -30,6 +30,7 @@
   let draft = null;
   let loadedRemoteSha = null;
   let previewReady = false;
+  let pendingProfileUpload = null;
 
   // DOM references
   const statusBanner = document.getElementById("status-banner");
@@ -48,6 +49,11 @@
   const navListEditor = document.getElementById("nav-list-editor");
 
   const heroTitleInput = document.getElementById("hero-title-input");
+  const heroStatusNoteInput = document.getElementById("hero-status-note-input");
+  const heroProfilePicInput = document.getElementById("hero-profile-pic-input");
+  const heroProfilePicThumb = document.getElementById("hero-profile-pic-thumb");
+  const heroProfilePicFile = document.getElementById("hero-profile-pic-file");
+  const profilePicUploadNote = document.getElementById("profile-pic-upload-note");
   const heroParagraphsEditor = document.getElementById("hero-paragraphs-editor");
   const heroButtonsEditor = document.getElementById("hero-buttons-editor");
 
@@ -199,10 +205,43 @@
       global.location.origin && global.location.origin !== "null"
         ? global.location.origin
         : "*";
+    var payload = draft;
+    if (
+      pendingProfileUpload &&
+      draft.hero &&
+      draft.hero.profilePic === pendingProfileUpload.path
+    ) {
+      payload = Object.assign({}, draft, {
+        hero: Object.assign({}, draft.hero, {
+          _previewProfilePic: pendingProfileUpload.dataUrl,
+        }),
+      });
+    }
     previewIframe.contentWindow.postMessage(
-      { type: "sappling-preview-content", payload: draft },
+      { type: "sappling-preview-content", payload: payload },
       targetOrigin
     );
+  }
+
+  function updateProfilePicThumb() {
+    if (!heroProfilePicThumb) return;
+    var src =
+      pendingProfileUpload &&
+      draft &&
+      draft.hero &&
+      draft.hero.profilePic === pendingProfileUpload.path
+        ? pendingProfileUpload.dataUrl
+        : draft && draft.hero
+          ? draft.hero.profilePic
+          : "";
+    var safeSrc = Renderer.sanitizeImageUrl(src || "");
+    if (safeSrc) {
+      heroProfilePicThumb.src = safeSrc;
+      heroProfilePicThumb.classList.remove("is-empty");
+    } else {
+      heroProfilePicThumb.removeAttribute("src");
+      heroProfilePicThumb.classList.add("is-empty");
+    }
   }
 
   global.addEventListener("message", function (event) {
@@ -619,6 +658,11 @@
     brandCopyrightInput.value = draft.brand.copyrightName || "";
 
     heroTitleInput.value = draft.hero.title || "";
+    heroStatusNoteInput.value = draft.hero.statusNote || "";
+    heroProfilePicInput.value = draft.hero.profilePic || "";
+    pendingProfileUpload = null;
+    if (profilePicUploadNote) profilePicUploadNote.textContent = "";
+    updateProfilePicThumb();
     activityTitleInput.value = draft.recentActivity.title || "";
     projectsTitleInput.value = draft.projects.title || "";
     chartTitleInput.value = draft.githubChart.title || "";
@@ -780,6 +824,81 @@
     }
   }
 
+  function encodeRepoPath(repoPath) {
+    return String(repoPath)
+      .split("/")
+      .map(function (seg) {
+        return encodeURIComponent(seg);
+      })
+      .join("/");
+  }
+
+  async function uploadPendingProfilePic(settings) {
+    if (
+      !pendingProfileUpload ||
+      !draft.hero ||
+      draft.hero.profilePic !== pendingProfileUpload.path
+    ) {
+      return;
+    }
+
+    var fileApiUrl =
+      "https://api.github.com/repos/" +
+      encodeURIComponent(settings.owner) +
+      "/" +
+      encodeURIComponent(settings.repo) +
+      "/contents/" +
+      encodeRepoPath(pendingProfileUpload.path);
+
+    showStatus("info", "Uploading profile picture to " + pendingProfileUpload.path + "...");
+
+    // Check if target image path already exists so we can pass its SHA if overwriting
+    var existingSha = null;
+    var checkRes = await fetch(fileApiUrl + "?ref=" + encodeURIComponent(settings.branch), {
+      method: "GET",
+      headers: buildGitHubHeaders(settings.token, false),
+      cache: "no-store",
+    });
+    if (checkRes.ok) {
+      var existingJson = await checkRes.json();
+      existingSha = existingJson.sha || null;
+    } else if (checkRes.status !== 404) {
+      var checkErr = "";
+      try {
+        checkErr = (await checkRes.json()).message || "";
+      } catch (_) {}
+      throw new Error(formatGitHubError(checkRes.status, checkErr));
+    }
+
+    var bodyPayload = {
+      message: "assets: update profile picture via admin (" + new Date().toISOString() + ")",
+      content: pendingProfileUpload.base64,
+      branch: settings.branch,
+    };
+    if (existingSha) {
+      bodyPayload.sha = existingSha;
+    }
+
+    var uploadRes = await fetch(fileApiUrl, {
+      method: "PUT",
+      headers: buildGitHubHeaders(settings.token, true),
+      body: JSON.stringify(bodyPayload),
+    });
+
+    if (!uploadRes.ok) {
+      var upErr = "";
+      try {
+        upErr = (await uploadRes.json()).message || "";
+      } catch (_) {}
+      throw new Error(formatGitHubError(uploadRes.status, upErr));
+    }
+
+    pendingProfileUpload = null;
+    if (profilePicUploadNote) {
+      profilePicUploadNote.textContent = "Uploaded to GitHub.";
+    }
+  }
+
   async function saveToGitHub() {
     var settings = saveSettings();
     if (!settings.owner || !settings.repo || !settings.branch || !settings.token) {
@@ -801,6 +920,7 @@
     showStatus("info", "Checking current SHA on GitHub...");
 
     try {
+      await uploadPendingProfilePic(settings);
       var remote = await fetchRemoteFile(settings);
 
       // If we previously loaded a remote SHA and it changed behind our back, reload instead of overwriting
@@ -978,6 +1098,72 @@
     heroTitleInput.addEventListener("input", function () {
       draft.hero.title = heroTitleInput.value;
       pushPreview();
+    });
+    heroStatusNoteInput.addEventListener("input", function () {
+      draft.hero.statusNote = heroStatusNoteInput.value;
+      pushPreview();
+    });
+    heroProfilePicInput.addEventListener("input", function () {
+      draft.hero.profilePic = heroProfilePicInput.value;
+      pendingProfileUpload = null;
+      if (profilePicUploadNote) profilePicUploadNote.textContent = "";
+      updateProfilePicThumb();
+      pushPreview();
+    });
+    document.getElementById("btn-upload-profile-pic").addEventListener("click", function () {
+      heroProfilePicFile.value = "";
+      heroProfilePicFile.click();
+    });
+    document.getElementById("btn-clear-profile-pic").addEventListener("click", function () {
+      draft.hero.profilePic = "";
+      heroProfilePicInput.value = "";
+      pendingProfileUpload = null;
+      if (profilePicUploadNote) profilePicUploadNote.textContent = "";
+      updateProfilePicThumb();
+      pushPreview();
+    });
+    heroProfilePicFile.addEventListener("change", function () {
+      var file = heroProfilePicFile.files && heroProfilePicFile.files[0];
+      if (!file) return;
+      if (!file.type || file.type.indexOf("image/") !== 0) {
+        showStatus("error", "Please select an image file (PNG, JPG, WebP, GIF, or AVIF).");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showStatus("error", "Image is larger than 5 MB. Please choose a smaller image.");
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var dataUrl = String(reader.result || "");
+        var commaIdx = dataUrl.indexOf(",");
+        if (commaIdx === -1) {
+          showStatus("error", "Could not read selected image file.");
+          return;
+        }
+        var rawBase64 = dataUrl.slice(commaIdx + 1);
+        var cleanName =
+          file.name
+            .toLowerCase()
+            .replace(/[^a-z0-9._-]+/g, "-")
+            .replace(/^-+|-+$/g, "") || "profile.png";
+        var targetPath = "Assets/" + cleanName;
+        pendingProfileUpload = {
+          path: targetPath,
+          base64: rawBase64,
+          dataUrl: dataUrl,
+        };
+        draft.hero.profilePic = targetPath;
+        heroProfilePicInput.value = targetPath;
+        if (profilePicUploadNote) {
+          profilePicUploadNote.textContent =
+            "Staged " + targetPath + " — will upload to GitHub when you click Save to GitHub.";
+        }
+        updateProfilePicThumb();
+        pushPreview();
+        showStatus("info", "Profile picture staged for upload (" + targetPath + "). Click Save to GitHub to publish.");
+      };
+      reader.readAsDataURL(file);
     });
     activityTitleInput.addEventListener("input", function () {
       draft.recentActivity.title = activityTitleInput.value;

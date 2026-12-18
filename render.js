@@ -72,6 +72,24 @@
   }
 
   /**
+   * Allow http(s), safe relative image paths, and raster data:image/*;base64 URIs
+   * (for image <img> sources only, never for <a> links).
+   */
+  function sanitizeImageUrl(rawUrl) {
+    if (typeof rawUrl !== "string") return null;
+    var cleaned = rawUrl.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+    if (!cleaned) return null;
+    if (/^data:image\/(png|jpeg|jpg|gif|webp|avif);base64,[A-Za-z0-9+/=]+$/i.test(cleaned)) {
+      return cleaned;
+    }
+    var url = sanitizeUrl(cleaned);
+    if (!url || /^mailto:/i.test(url) || url.indexOf("#") === 0) {
+      return null;
+    }
+    return url;
+  }
+
+  /**
    * Escape HTML first, then convert:
    *   [text](url) and [[text]](url) -> <a href="..." class="project-title-link">text</a>
    *   ==text== -> <span class="highlight">text</span>
@@ -171,6 +189,16 @@
     } else {
       if (typeof data.hero.title !== "string" || !data.hero.title.trim()) {
         errors.push("'hero.title' must be a non-empty string.");
+      }
+      if (data.hero.profilePic !== undefined) {
+        if (typeof data.hero.profilePic !== "string") {
+          errors.push("'hero.profilePic' must be a string.");
+        } else if (data.hero.profilePic.trim() && !sanitizeImageUrl(data.hero.profilePic)) {
+          errors.push("'hero.profilePic' must be a valid image path or http(s) URL.");
+        }
+      }
+      if (data.hero.statusNote !== undefined && typeof data.hero.statusNote !== "string") {
+        errors.push("'hero.statusNote' must be a string.");
       }
       if (!Array.isArray(data.hero.paragraphs)) {
         errors.push("'hero.paragraphs' must be an array.");
@@ -364,6 +392,37 @@
       heroTitleEl.textContent = data.hero.title;
     }
 
+    var avatarWrapEl = document.getElementById("hero-avatar-wrap");
+    var avatarFrameEl = document.getElementById("hero-avatar-frame");
+    var avatarImgEl = document.getElementById("hero-avatar-img");
+    if (avatarFrameEl && avatarImgEl) {
+      var picSource = data.hero._previewProfilePic || data.hero.profilePic || "";
+      var safePic = sanitizeImageUrl(picSource);
+      if (safePic) {
+        avatarImgEl.src = safePic;
+        avatarImgEl.alt = (data.hero.title || "Profile") + " profile picture";
+        avatarFrameEl.style.display = "";
+        if (avatarWrapEl) avatarWrapEl.classList.remove("is-empty");
+      } else {
+        avatarImgEl.removeAttribute("src");
+        avatarFrameEl.style.display = "none";
+        if (avatarWrapEl) avatarWrapEl.classList.add("is-empty");
+      }
+    }
+
+    var statusPillEl = document.getElementById("hero-status-pill");
+    var statusNoteEl = document.getElementById("hero-status-note");
+    if (statusPillEl && statusNoteEl) {
+      var noteText = typeof data.hero.statusNote === "string" ? data.hero.statusNote.trim() : "";
+      if (noteText) {
+        statusNoteEl.innerHTML = parseInlineMarkup(noteText);
+        statusPillEl.style.display = "";
+      } else {
+        statusNoteEl.textContent = "";
+        statusPillEl.style.display = "none";
+      }
+    }
+
     var heroParagraphsEl = document.getElementById("hero-paragraphs");
     if (heroParagraphsEl) {
       heroParagraphsEl.innerHTML = "";
@@ -529,6 +588,7 @@
     PLATFORM_ICONS: PLATFORM_ICONS,
     escapeHtml: escapeHtml,
     sanitizeUrl: sanitizeUrl,
+    sanitizeImageUrl: sanitizeImageUrl,
     parseInlineMarkup: parseInlineMarkup,
     validateContent: validateContent,
     renderContent: renderContent,
