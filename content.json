@@ -26,9 +26,9 @@
   "hero": {
     "title": "Sappling",
     "profilePic": "Assets/download-20-.jpg",
-    "statusNote": "building stuff rn",
+    "statusNote": "Studying electricity!!",
     "paragraphs": [
-      "==Yo wassup?!== I am ==Sappling==(online alias), and this is my little corner on the internet. I make apps and software for physical projects (i.e., hardware), and  I also love working with CAD and circuits.",
+      "==Yo wassup?!== I am ==Sarfaraz== aka ==Sappling==, and this is my little corner on the internet. I make apps and software for physical projects (i.e., hardware), and  I also love working with CAD and circuits.",
       "Since last year, I have made several hardware projects, including a gesture-controlled mouse, which I am working on rn..\nI have a deep interest in philosophy, and I love discussing topics related to morals, religion, god, free will, etc."
     ],
     "buttons": [
@@ -49,12 +49,11 @@
     "items": [
       "Finals are coming and college applications scares me.",
       "Working on an app for [[gemote]](https://github.com/sappling-chores/gemote).",
-      "Studying calculus",
       "Practicing college essays (I am really bad at it)"
     ]
   },
   "projects": {
-    "title": "Recent projects",
+    "title": "Featured projects",
     "items": [
       {
         "name": "PiDoes",
@@ -74,40 +73,10 @@
     ]
   },
   "githubChart": {
-    "title": "My GitHub Contribution",
+    "title": "/My-GitHub-Contribution",
     "username": "Sappling-Chores"
   },
   "social": [
-    {
-      "platform": "instagram",
-      "url": "https://www.instagram.com/ayysappling/",
-      "ariaLabel": "Instagram"
-    },
-    {
-      "platform": "twitter",
-      "url": "https://x.com/its_sappling",
-      "ariaLabel": "Twitter"
-    },
-    {
-      "platform": "github",
-      "url": "https://github.com/Sappling-Chores",
-      "ariaLabel": "GitHub"
-    },
-    {
-      "platform": "youtube",
-      "url": "https://www.youtube.com/@ayysappling",
-      "ariaLabel": "YouTube"
-    },
-    {
-      "platform": "reddit",
-      "url": "https://www.reddit.com/user/AyySappling/",
-      "ariaLabel": "Reddit"
-    },
-    {
-      "platform": "discord",
-      "url": "https://discord.com/users/1169200547706974258",
-      "ariaLabel": "Discord"
-    },
     {
       "platform": "email",
       "url": "mailto:itsmohammadsarfaraz@gmail.com",
