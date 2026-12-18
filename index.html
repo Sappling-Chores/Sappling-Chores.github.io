@@ -27,9 +27,9 @@
     <div class="container">
         <!-- Navigation Header -->
         <header class="header-nav">
-            <a href="index.html" class="nav-brand">Sappling <span>/ Chores</span></a>
+            <a href="index.html" class="nav-brand" id="nav-brand">Sappling <span>/ Chores</span></a>
             <div class="nav-menu">
-                <nav class="nav-links">
+                <nav class="nav-links" id="header-nav-links">
                     <a href="index.html" class="nav-link active">home</a>
                     <span class="nav-separator">|</span>
                     <a href="https://blog.ayysappling.com" class="nav-link">blog</a>
@@ -61,7 +61,7 @@
 
         <!-- Hero Section -->
         <main class="hero-section">
-            <h1 class="hero-title">Sappling</h1>
+            <h1 class="hero-title" id="hero-title">Sappling</h1>
             
             <div class="status-pill">
                 <div class="status-indicator">
@@ -72,7 +72,7 @@
                 <span class="clock" id="clock">00:00:00</span>
             </div>
 
-            <div class="hero-desc" style="display: flex; flex-direction: column; gap: 1rem;">
+            <div class="hero-desc" id="hero-paragraphs" style="display: flex; flex-direction: column; gap: 1rem;">
                 <p class="hero-content">
                     <span class="highlight">Yo wassup?!</span> I am <span class="highlight">Sappling</span>(online alias), and this is my little corner on the internet. I make apps and software for physical projects (i.e., hardware), and  I also love working with CAD and circuits.
                 </p>
@@ -85,7 +85,7 @@
                 </p> -->
             </div>
 
-            <div class="btn-group">
+            <div class="btn-group" id="hero-buttons">
                 <a href="https://blog.ayysappling.com" class="btn btn-primary">Read the blog</a>
                 <a href="#projects" class="btn btn-secondary">Explore projects</a>
             </div>
@@ -94,9 +94,9 @@
         <!-- Currently Working On Section -->
         <section class="section-container">
             <div class="section-title-wrapper">
-                <h2 class="section-title">What have I been doing recently?? </h2>
+                <h2 class="section-title" id="recent-activity-title">What have I been doing recently?? </h2>
             </div>
-            <ul class="task-list">
+            <ul class="task-list" id="recent-activity-list">
                 <li class="task-item">
                     <span class="task-checkbox"></span>
                     <span>Finals are coming and college applications scares me.</span>
@@ -119,10 +119,10 @@
         <!-- Recent Project Section -->
         <section class="section-container" id="projects">
             <div class="section-title-wrapper">
-                <h2 class="section-title">Recent projects </h2>
+                <h2 class="section-title" id="recent-projects-title">Recent projects </h2>
             </div>
 
-            <ul class="projects-list">
+            <ul class="projects-list" id="recent-projects-list">
 
                 <li class="project-item">
                     <a href="https://github.com/sappling-chores/pidoes" target="_blank" class="project-title-link">[PiDoes]</a>
@@ -143,16 +143,16 @@
         <!-- GitHub Chart Section -->
         <section class="section-container">
             <div class="github-chart-card">
-                <h3 class="github-chart-title">My GitHub Contribution</h3>
-                <a href="https://github.com/Sappling-Chores" target="_blank" class="github-chart-link">
-                    <img src="https://ghchart.rshah.org/E4397D/Sappling-Chores" alt="Sappling-Chores's GitHub contributions chart" />
+                <h3 class="github-chart-title" id="github-chart-title">My GitHub Contribution</h3>
+                <a href="https://github.com/Sappling-Chores" target="_blank" class="github-chart-link" id="github-chart-link">
+                    <img id="github-chart-img" src="https://ghchart.rshah.org/E4397D/Sappling-Chores" alt="Sappling-Chores's GitHub contributions chart" />
                 </a>
             </div>
         </section>
 
         <!-- Global Footer -->
         <footer class="footer" id="footer">
-            <nav class="footer-nav">
+            <nav class="footer-nav" id="footer-nav-links">
                 <a href="index.html" class="nav-link">home</a>
                 <span class="nav-separator">|</span>
                 <a href="https://blog.ayysappling.com" class="nav-link">blog</a>
@@ -163,12 +163,13 @@
             </nav>
 
             <div class="footer-info">
-                <div class="footer-brand">Sappling / Chores</div>
-                <div>© <script>document.write(new Date().getFullYear())</script> Mohammad Sarfaraz.</div>
+                <div class="footer-brand" id="footer-brand">Sappling / Chores</div>
+                <div>© <span id="footer-year"></span> <span id="footer-copyright-name">Mohammad Sarfaraz.</span></div>
+                <script>document.getElementById('footer-year').textContent = new Date().getFullYear();</script>
             </div>
 
             <!-- Social icons with SVG path elements -->
-            <div class="social-list">
+            <div class="social-list" id="social-list">
                 <!-- Instagram -->
                 <a href="https://www.instagram.com/ayysappling/" class="social-icon" aria-label="Instagram">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
@@ -269,6 +270,7 @@
 
     <!-- External scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3/tsparticles.slim.bundle.min.js"></script>
+    <script src="render.js"></script>
     <script src="script.js"></script>
 </body>
 
