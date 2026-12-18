@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Admin — Sappling Chores</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="Assets/Group 10.png">
+    <!-- Early theme application (prevents flash of wrong theme) -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem('theme');
+            var theme = saved || 'dark-mode';
+            document.documentElement.dataset.themeLoading = theme;
+        })();
+    </script>
+    <style>
+        body {
+            padding-bottom: 3rem;
+        }
+
+        .admin-shell {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        .admin-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-brand-group {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .admin-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .admin-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .admin-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.5rem 0.95rem;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .admin-btn:hover:not(:disabled) {
+            border-color: var(--border-hover);
+            transform: translateY(-1px);
+        }
+
+        .admin-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .admin-btn--primary {
+            background-color: var(--accent-bg);
+            color: var(--accent-text);
+            border-color: var(--accent-bg);
+        }
+
+        .admin-btn--danger {
+            color: #ff6b6b;
+            border-color: rgba(255, 107, 107, 0.35);
+        }
+
+        .admin-btn--small {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.75rem;
+            border-radius: 6px;
+        }
+
+        .status-banner {
+            display: none;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            background-color: var(--bg-card);
+            line-height: 1.5;
+        }
+
+        .status-banner.visible {
+            display: block;
+        }
+
+        .status-banner--info {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .status-banner--success {
+            border-color: rgba(52, 199, 89, 0.5);
+            background-color: rgba(52, 199, 89, 0.1);
+            color: var(--text-primary);
+        }
+
+        .status-banner--warning {
+            border-color: rgba(255, 193, 7, 0.55);
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--text-primary);
+        }
+
+        .status-banner--error {
+            border-color: rgba(255, 90, 90, 0.55);
+            background-color: rgba(255, 90, 90, 0.12);
+            color: var(--text-primary);
+        }
+
+        .mobile-view-tabs {
+            display: none;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .mobile-view-tab {
+            flex: 1;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mobile-view-tab.active {
+            background-color: var(--accent-bg);
+            color: var(--accent-text);
+            border-color: var(--accent-bg);
+        }
+
+        .admin-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .editor-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .admin-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .admin-card__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+        }
+
+        .admin-card__title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .admin-card__hint {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .field-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+        }
+
+        .field-input,
+        .field-textarea,
+        .field-select {
+            width: 100%;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.55rem 0.75rem;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            line-height: 1.45;
+            transition: border-color 0.2s ease;
+        }
+
+        .field-textarea {
+            resize: vertical;
+            min-height: 84px;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+        }
+
+        .field-input:focus,
+        .field-textarea:focus,
+        .field-select:focus {
+            outline: none;
+            border-color: var(--link-accent-bg);
+        }
+
+        .token-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .list-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .list-item-card {
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .list-item-card__bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .list-item-card__index {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .list-item-card__actions {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .preview-column {
+            position: sticky;
+            top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .preview-frame-wrap {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+        }
+
+        .preview-iframe {
+            width: 100%;
+            height: 78vh;
+            border: 0;
+            background-color: var(--bg);
+            transition: width 0.2s ease;
+        }
+
+        .preview-iframe.is-mobile-preview {
+            width: 390px;
+            max-width: 100%;
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+        }
+
+        .markup-legend {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            background-color: var(--bg);
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 0.55rem 0.75rem;
+            line-height: 1.5;
+        }
+
+        .markup-legend code {
+            color: var(--text-primary);
+        }
+
+        .profile-pic-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .profile-pic-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid var(--border-hover);
+            background-color: var(--bg);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .profile-pic-thumb.is-empty {
+            display: none;
+        }
+
+        details.admin-card summary {
+            cursor: pointer;
+            list-style: none;
+        }
+
+        details.admin-card summary::-webkit-details-marker {
+            display: none;
+        }
+
+        @media (max-width: 980px) {
+            .mobile-view-tabs {
+                display: flex;
+            }
+
+            .admin-workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-column {
+                position: static;
+            }
+
+            .admin-workspace[data-mobile-tab="editor"] .preview-column {
+                display: none;
+            }
+
+            .admin-workspace[data-mobile-tab="preview"] .editor-column {
+                display: none;
+            }
+
+            .preview-iframe {
+                height: 72vh;
+            }
+        }
+    </style>
+</head>
+
+<body id="body" class="" data-theme-init data-admin-page="true">
+    <script>
+        document.body.classList.add(document.documentElement.dataset.themeLoading);
+    </script>
+
+    <div class="admin-shell">
+        <header class="admin-header">
+            <div class="admin-brand-group">
+                <a href="index.html" class="nav-brand">Sappling <span>/ Admin</span></a>
+                <span class="admin-subtitle">edits content.json directly on GitHub</span>
+            </div>
+
+            <div class="admin-toolbar">
+                <a href="index.html" target="_blank" rel="noopener noreferrer" class="admin-btn">View Site ↗</a>
+                <button type="button" class="admin-btn" id="btn-reload-local">Reload content.json</button>
+                <button type="button" class="admin-btn" id="btn-export-json">Export JSON</button>
+                <button type="button" class="admin-btn" id="btn-import-json">Import JSON</button>
+                <input type="file" id="import-file-input" accept="application/json,.json" hidden>
+                <button type="button" class="admin-btn admin-btn--primary" id="btn-save-github">Save to GitHub</button>
+                <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle dark/light theme">
+                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <!-- GitHub Settings -->
+        <details class="admin-card" id="github-settings-panel" style="margin-bottom: 1.25rem;" open>
+            <summary class="admin-card__header">
+                <span class="admin-card__title">GitHub Settings (saved only in this browser's localStorage)</span>
+                <span class="admin-card__hint" id="settings-summary-hint">Click to expand/collapse</span>
+            </summary>
+            <div class="field-grid">
+                <div class="field-group">
+                    <label class="field-label" for="gh-owner">Owner</label>
+                    <input class="field-input" id="gh-owner" type="text" placeholder="Sappling-Chores" autocomplete="off">
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="gh-repo">Repository</label>
+                    <input class="field-input" id="gh-repo" type="text" placeholder="Sappling-Chores.github.io" autocomplete="off">
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="gh-branch">Branch</label>
+                    <input class="field-input" id="gh-branch" type="text" placeholder="main" autocomplete="off">
+                </div>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="gh-token">Fine-grained Personal Access Token (Contents: Read &amp; write)</label>
+                <div class="token-row">
+                    <input class="field-input" id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off">
+                    <button type="button" class="admin-btn admin-btn--small" id="btn-toggle-token">Show</button>
+                    <button type="button" class="admin-btn admin-btn--small admin-btn--danger" id="btn-clear-token">Clear</button>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+                <button type="button" class="admin-btn admin-btn--small" id="btn-load-github">Load from GitHub</button>
+                <span class="admin-card__hint" id="gh-sha-indicator">Remote SHA: not loaded yet</span>
+            </div>
+        </details>
+
+        <!-- Mobile Editor / Preview Switcher -->
+        <div class="mobile-view-tabs">
+            <button type="button" class="mobile-view-tab active" data-tab="editor">Editor</button>
+            <button type="button" class="mobile-view-tab" data-tab="preview">Live Preview</button>
+        </div>
+
+        <div class="admin-workspace" id="admin-workspace" data-mobile-tab="editor">
+            <!-- Left: Form Editor -->
+            <div class="editor-column">
+                <div class="markup-legend">
+                    Inline markup supported in Hero paragraphs, Recent Activity items, and Project descriptions:<br>
+                    <code>==highlighted text==</code> &nbsp;|&nbsp; <code>[link text](https://...)</code> or <code>[[bracketed]](https://...)</code> &nbsp;|&nbsp; Enter = <code>&lt;br&gt;</code>
+                </div>
+
+                <!-- Brand & Navigation -->
+                <section class="admin-card">
+                    <div class="admin-card__header">
+                        <h2 class="admin-card__title">Brand &amp; Navigation</h2>
+                        <button type="button" class="admin-btn admin-btn--small" id="btn-add-nav">+ Add Nav Link</button>
+                    </div>
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label" for="brand-name">Brand Name</label>
+                            <input class="field-input" id="brand-name" type="text">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="brand-suffix">Brand Suffix</label>
+                            <input class="field-input" id="brand-suffix" type="text">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="brand-copyright">Footer Copyright Name</label>
+                            <input class="field-input" id="brand-copyright" type="text">
+                        </div>
+                    </div>
+                    <div class="list-items" id="nav-list-editor"></div>
+                </section>
+
+                <!-- Hero -->
+                <section class="admin-card">
+                    <div class="admin-card__header">
+                        <h2 class="admin-card__title">Hero</h2>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="hero-title-input">Hero Title</label>
+                        <input class="field-input" id="hero-title-input" type="text">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="hero-status-note-input">Status / Mood Note (leave empty to hide)</label>
+                        <input class="field-input" id="hero-status-note-input" type="text" placeholder="e.g. feeling creative 🎨 or grinding finals 📚">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="hero-profile-pic-input">Profile Picture (Path / URL or upload image)</label>
+                        <div class="profile-pic-row">
+                            <img id="hero-profile-pic-thumb" class="profile-pic-thumb" alt="Profile preview">
+                            <input class="field-input" id="hero-profile-pic-input" type="text" placeholder="Assets/Group 10.png or https://..." style="flex: 1; min-width: 180px;">
+                            <button type="button" class="admin-btn admin-btn--small" id="btn-upload-profile-pic">Upload Image</button>
+                            <button type="button" class="admin-btn admin-btn--small admin-btn--danger" id="btn-clear-profile-pic">Clear</button>
+                            <input type="file" id="hero-profile-pic-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
+                        </div>
+                        <span class="admin-card__hint" id="profile-pic-upload-note"></span>
+                    </div>
+
+                    <div class="admin-card__header" style="padding-top: 0.25rem;">
+                        <span class="field-label">Hero Paragraphs</span>
+                        <button type="button" class="admin-btn admin-btn--small" id="btn-add-paragraph">+ Add Paragraph</button>
+                    </div>
+                    <div class="list-items" id="hero-paragraphs-editor"></div>
+
+                    <div class="admin-card__header" style="padding-top: 0.25rem;">
+                        <span class="field-label">Hero Buttons</span>
+                        <button type="button" class="admin-btn admin-btn--small" id="btn-add-button">+ Add Button</button>
+                    </div>
+                    <div class="list-items" id="hero-buttons-editor"></div>
+                </section>
+
+                <!-- Recent Activity -->
+                <section class="admin-card">
+                    <div class="admin-card__header">
+                        <h2 class="admin-card__title">Recent Activity</h2>
+                        <button type="button" class="admin-btn admin-btn--small" id="btn-add-activity">+ Add Item</button>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="activity-title-input">Section Title</label>
+                        <input class="field-input" id="activity-title-input" type="text">
+                    </div>
+                    <div class="list-items" id="activity-list-editor"></div>
+                </section>
+
+                <!-- Recent Projects -->
+                <section class="admin-card">
+                    <div class="admin-card__header">
+                        <h2 class="admin-card__title">Recent Projects</h2>
+                        <button type="button" class="admin-btn admin-btn--small" id="btn-add-project">+ Add Project</button>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="projects-title-input">Section Title</label>
+                        <input class="field-input" id="projects-title-input" type="text">
+                    </div>
+                    <div class="list-items" id="projects-list-editor"></div>
+                </section>
+
+                <!-- GitHub Chart -->
+                <section class="admin-card">
+                    <div class="admin-card__header">
+                        <h2 class="admin-card__title">GitHub Chart Card</h2>
+                    </div>
+                    <div class="field-grid">
+                        <div class="field-group">
+                            <label class="field-label" for="chart-title-input">Card Title</label>
+                            <input class="field-input" id="chart-title-input" type="text">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="chart-username-input">GitHub Username</label>
+                            <input class="field-input" id="chart-username-input" type="text">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Social Links -->
+                <section class="admin-card">
+                    <div class="admin-card__header">
+                        <h2 class="admin-card__title">Social Links</h2>
+                        <button type="button" class="admin-btn admin-btn--small" id="btn-add-social">+ Add Social</button>
+                    </div>
+                    <div class="list-items" id="social-list-editor"></div>
+                </section>
+            </div>
+
+            <!-- Right: Live Preview -->
+            <aside class="preview-column">
+                <div class="admin-card" style="padding: 0.9rem;">
+                    <div class="admin-card__header" style="border-bottom: none; padding-bottom: 0;">
+                        <h2 class="admin-card__title">Live Preview (render.js)</h2>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button type="button" class="admin-btn admin-btn--small active" id="btn-preview-desktop">Desktop</button>
+                            <button type="button" class="admin-btn admin-btn--small" id="btn-preview-mobile">Mobile (390px)</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="preview-frame-wrap">
+                    <iframe
+                        id="preview-iframe"
+                        class="preview-iframe"
+                        src="index.html?preview=1"
+                        title="Live Preview of index.html"
+                    ></iframe>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="render.js"></script>
+    <script src="admin.js"></script>
+</body>
+
+</html>

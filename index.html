@@ -27,9 +27,9 @@
     <div class="container">
         <!-- Navigation Header -->
         <header class="header-nav">
-            <a href="index.html" class="nav-brand">Sappling <span>/ Chores</span></a>
+            <a href="index.html" class="nav-brand" id="nav-brand">Sappling <span>/ Chores</span></a>
             <div class="nav-menu">
-                <nav class="nav-links">
+                <nav class="nav-links" id="header-nav-links">
                     <a href="index.html" class="nav-link active">home</a>
                     <span class="nav-separator">|</span>
                     <a href="https://blog.ayysappling.com" class="nav-link">blog</a>
@@ -61,18 +61,19 @@
 
         <!-- Hero Section -->
         <main class="hero-section">
-            <h1 class="hero-title">Sappling</h1>
-            
-            <div class="status-pill">
-                <div class="status-indicator">
-                    <span class="status-dot"></span>
-                    <span id="status-widget">Loading live status...</span>
+            <div class="hero-header">
+                <div class="hero-avatar-wrap" id="hero-avatar-wrap">
+                    <div class="hero-avatar-frame" id="hero-avatar-frame">
+                        <img src="Assets/Group 10.png" alt="Sappling profile picture" class="hero-avatar-img" id="hero-avatar-img" />
+                    </div>
+                    <div class="status-pill" id="hero-status-pill">
+                        <span class="status-note-text" id="hero-status-note">building stuff rn</span>
+                    </div>
                 </div>
-                <span class="nav-separator">|</span>
-                <span class="clock" id="clock">00:00:00</span>
+                <h1 class="hero-title" id="hero-title">Sappling</h1>
             </div>
 
-            <div class="hero-desc" style="display: flex; flex-direction: column; gap: 1rem;">
+            <div class="hero-desc" id="hero-paragraphs" style="display: flex; flex-direction: column; gap: 1rem;">
                 <p class="hero-content">
                     <span class="highlight">Yo wassup?!</span> I am <span class="highlight">Sappling</span>(online alias), and this is my little corner on the internet. I make apps and software for physical projects (i.e., hardware), and  I also love working with CAD and circuits.
                 </p>
@@ -85,7 +86,7 @@
                 </p> -->
             </div>
 
-            <div class="btn-group">
+            <div class="btn-group" id="hero-buttons">
                 <a href="https://blog.ayysappling.com" class="btn btn-primary">Read the blog</a>
                 <a href="#projects" class="btn btn-secondary">Explore projects</a>
             </div>
@@ -94,9 +95,9 @@
         <!-- Currently Working On Section -->
         <section class="section-container">
             <div class="section-title-wrapper">
-                <h2 class="section-title">What have I been doing recently?? </h2>
+                <h2 class="section-title" id="recent-activity-title">What have I been doing recently?? </h2>
             </div>
-            <ul class="task-list">
+            <ul class="task-list" id="recent-activity-list">
                 <li class="task-item">
                     <span class="task-checkbox"></span>
                     <span>Finals are coming and college applications scares me.</span>
@@ -119,10 +120,10 @@
         <!-- Recent Project Section -->
         <section class="section-container" id="projects">
             <div class="section-title-wrapper">
-                <h2 class="section-title">Recent projects </h2>
+                <h2 class="section-title" id="recent-projects-title">Recent projects </h2>
             </div>
 
-            <ul class="projects-list">
+            <ul class="projects-list" id="recent-projects-list">
 
                 <li class="project-item">
                     <a href="https://github.com/sappling-chores/pidoes" target="_blank" class="project-title-link">[PiDoes]</a>
@@ -143,16 +144,16 @@
         <!-- GitHub Chart Section -->
         <section class="section-container">
             <div class="github-chart-card">
-                <h3 class="github-chart-title">My GitHub Contribution</h3>
-                <a href="https://github.com/Sappling-Chores" target="_blank" class="github-chart-link">
-                    <img src="https://ghchart.rshah.org/E4397D/Sappling-Chores" alt="Sappling-Chores's GitHub contributions chart" />
+                <h3 class="github-chart-title" id="github-chart-title">My GitHub Contribution</h3>
+                <a href="https://github.com/Sappling-Chores" target="_blank" class="github-chart-link" id="github-chart-link">
+                    <img id="github-chart-img" src="https://ghchart.rshah.org/E4397D/Sappling-Chores" alt="Sappling-Chores's GitHub contributions chart" />
                 </a>
             </div>
         </section>
 
         <!-- Global Footer -->
         <footer class="footer" id="footer">
-            <nav class="footer-nav">
+            <nav class="footer-nav" id="footer-nav-links">
                 <a href="index.html" class="nav-link">home</a>
                 <span class="nav-separator">|</span>
                 <a href="https://blog.ayysappling.com" class="nav-link">blog</a>
@@ -163,12 +164,13 @@
             </nav>
 
             <div class="footer-info">
-                <div class="footer-brand">Sappling / Chores</div>
-                <div>© <script>document.write(new Date().getFullYear())</script> Mohammad Sarfaraz.</div>
+                <div class="footer-brand" id="footer-brand">Sappling / Chores</div>
+                <div>© <span id="footer-year"></span> <span id="footer-copyright-name">Mohammad Sarfaraz.</span></div>
+                <script>document.getElementById('footer-year').textContent = new Date().getFullYear();</script>
             </div>
 
             <!-- Social icons with SVG path elements -->
-            <div class="social-list">
+            <div class="social-list" id="social-list">
                 <!-- Instagram -->
                 <a href="https://www.instagram.com/ayysappling/" class="social-icon" aria-label="Instagram">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
@@ -215,60 +217,9 @@
         </footer>
     </div>
 
-    <!-- Floating Bottom-Right Music Card Widget -->
-    <div class="music-floating-widget" id="music-floating-widget">
-        <button class="music-toggle-btn" id="music-toggle-btn" aria-label="Minimize/Expand Music Widget" title="Minimize/Expand">
-            <svg id="music-toggle-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-        </button>
-        <div class="music-card-compact" id="music-card">
-            <div class="music-card-left">
-                <img id="music-thumbnail" src="Assets/Group 10.png" alt="Album Art" class="music-thumbnail" />
-            </div>
-            <div class="music-card-right">
-                <div class="music-card-top">
-                    <div class="music-track-meta">
-                        <h4 id="music-title" class="music-title">No Track Detected</h4>
-                        <p id="music-artist" class="music-artist">Sappling</p>
-                    </div>
-                    <div class="music-status-box">
-                        <div class="music-badge" id="music-badge">
-                            <span class="music-pulse-dot" id="music-pulse-dot"></span>
-                            <span id="music-status-label" class="music-status-label">last played</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="music-progress-container">
-                    <span id="music-time-elapsed" class="music-time">0:00</span>
-                    <div class="music-progress-bar-bg" id="music-progress-bar-bg">
-                        <div id="music-progress-fill" class="music-progress-fill" style="width: 0%;"></div>
-                    </div>
-                    <span id="music-time-remaining" class="music-time">-0:00</span>
-                </div>
-                <div class="music-controls">
-                    <button class="music-control-btn play-btn-main" id="music-play-pause-btn" aria-label="Play 30s Preview">
-                        <svg id="music-icon-play" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M8 5v14l11-7z"/>
-                        </svg>
-                        <svg id="music-icon-pause" class="hidden" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-                        </svg>
-                    </button>
-                    <a href="#" target="_blank" rel="noopener" id="music-track-link" class="music-control-btn link-btn-main" title="Open full track on Spotify/YouTube">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                            <polyline points="15 3 21 3 21 9"></polyline>
-                            <line x1="10" y1="14" x2="21" y2="3"></line>
-                        </svg>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- External scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3/tsparticles.slim.bundle.min.js"></script>
+    <script src="render.js"></script>
     <script src="script.js"></script>
 </body>
 

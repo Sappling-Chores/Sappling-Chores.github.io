@@ -1,0 +1,117 @@
+{
+  "brand": {
+    "name": "Sappling",
+    "suffix": "/ Chores",
+    "copyrightName": "Mohammad Sarfaraz."
+  },
+  "nav": [
+    {
+      "label": "home",
+      "href": "index.html",
+      "active": true
+    },
+    {
+      "label": "blog",
+      "href": "https://blog.ayysappling.com"
+    },
+    {
+      "label": "projects",
+      "href": "./Projects/"
+    },
+    {
+      "label": "journal",
+      "href": "https://journal.ayysappling.com"
+    }
+  ],
+  "hero": {
+    "title": "Sappling",
+    "profilePic": "Assets/Group 10.png",
+    "statusNote": "building stuff rn",
+    "paragraphs": [
+      "==Yo wassup?!== I am ==Sappling==(online alias), and this is my little corner on the internet. I make apps and software for physical projects (i.e., hardware), and  I also love working with CAD and circuits.",
+      "Since last year, I have made several hardware projects, including a gesture-controlled mouse, which I am working on rn..\nI have a deep interest in philosophy, and I love discussing topics related to morals, religion, god, free will, etc."
+    ],
+    "buttons": [
+      {
+        "label": "Read the blog",
+        "href": "https://blog.ayysappling.com",
+        "variant": "primary"
+      },
+      {
+        "label": "Explore projects",
+        "href": "#projects",
+        "variant": "secondary"
+      }
+    ]
+  },
+  "recentActivity": {
+    "title": "What have I been doing recently??",
+    "items": [
+      "Finals are coming and college applications scares me.",
+      "Working on an app for [[gemote]](https://github.com/sappling-chores/gemote).",
+      "Studying calculus",
+      "Practicing college essays (I am really bad at it)"
+    ]
+  },
+  "projects": {
+    "title": "Recent projects",
+    "items": [
+      {
+        "name": "PiDoes",
+        "url": "https://github.com/sappling-chores/pidoes",
+        "description": "A to-do desktop app which can give you jumpscare💀."
+      },
+      {
+        "name": "Cyprus the Split",
+        "url": "https://github.com/Sappling-Chores/Cyprus",
+        "description": "A custom split handwired keyboard built from scratch by Mohammad Sarfaraz aka Sappling."
+      },
+      {
+        "name": "Jasoos",
+        "url": "https://github.com/Sappling-Chores/Jasoos",
+        "description": "Jasoos(spy) is a gadget which you can use to record conversation."
+      }
+    ]
+  },
+  "githubChart": {
+    "title": "My GitHub Contribution",
+    "username": "Sappling-Chores"
+  },
+  "social": [
+    {
+      "platform": "instagram",
+      "url": "https://www.instagram.com/ayysappling/",
+      "ariaLabel": "Instagram"
+    },
+    {
+      "platform": "twitter",
+      "url": "https://x.com/its_sappling",
+      "ariaLabel": "Twitter"
+    },
+    {
+      "platform": "github",
+      "url": "https://github.com/Sappling-Chores",
+      "ariaLabel": "GitHub"
+    },
+    {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/@ayysappling",
+      "ariaLabel": "YouTube"
+    },
+    {
+      "platform": "reddit",
+      "url": "https://www.reddit.com/user/AyySappling/",
+      "ariaLabel": "Reddit"
+    },
+    {
+      "platform": "discord",
+      "url": "https://discord.com/users/1169200547706974258",
+      "ariaLabel": "Discord"
+    },
+    {
+      "platform": "email",
+      "url": "mailto:itsmohammadsarfaraz@gmail.com",
+      "ariaLabel": "Email"
+    }
+  ]
+}
