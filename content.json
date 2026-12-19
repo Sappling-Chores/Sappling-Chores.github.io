@@ -25,8 +25,8 @@
   ],
   "hero": {
     "title": "Sappling",
-    "profilePic": "Assets/hush-valorant.jpg",
-    "statusNote": "Studying electricity!!",
+    "profilePic": "Assets/bon-odo.jpg",
+    "statusNote": "Bored as fuck!",
     "paragraphs": [
       "==Yo wassup?!== I am ==Sarfaraz== aka ==Sappling==, and this is my little corner on the internet. I make apps and software for physical projects (i.e., hardware), and  I also love working with CAD and circuits.",
       "Since last year, I have made several hardware projects, including a gesture-controlled mouse, which I am working on rn..\nI have a deep interest in philosophy, and I love discussing topics related to morals, religion, god, free will, etc."
@@ -81,6 +81,11 @@
       "platform": "email",
       "url": "mailto:itsmohammadsarfaraz@gmail.com",
       "ariaLabel": "Email"
+    },
+    {
+      "platform": "instagram",
+      "url": "https://www.instagram.com/ayysappling",
+      "ariaLabel": "Insta"
     }
   ]
 }
